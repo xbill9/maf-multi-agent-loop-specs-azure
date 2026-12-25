@@ -1,0 +1,4 @@
+# Compiled to requirements.txt by `make lock`. Strands before 1.71 fails on a web citation with openai 3.
+strands-agents[a2a,openai]>=1.71.0
+azure-identity
+uvicorn
