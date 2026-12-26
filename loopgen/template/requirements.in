@@ -1,4 +1,9 @@
-# Compiled to requirements.txt by `make lock`. Strands before 1.71 fails on a web citation with openai 3.
-strands-agents[a2a,openai]>=1.71.0
+# Compiled to requirements.txt by `make lock`. The a2a package is a pre-release.
+agent-framework-core>=1.29.0
+agent-framework-foundry>=1.16.2
 azure-identity
+aiohttp
+agent-framework-a2a>=1.0.0b261215
+a2a-sdk[http-server]>=1.4.1
+fastapi
 uvicorn

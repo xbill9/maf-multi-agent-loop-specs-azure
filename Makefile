@@ -1,4 +1,4 @@
-# The multi-agent-loop course creator on Strands Agents, generated from the YAML specs of
+# The multi-agent-loop course creator on Microsoft Agent Framework, generated from the YAML specs of
 # multi-agent-loop-agents-cli: specs/ -> build/, on Microsoft Foundry and Azure Container Apps.
 
 TRIALS ?= 1
@@ -22,7 +22,7 @@ help:
 	@echo "make up          the same with python3"
 	@echo "make ask         one prompt through the orchestrator (PROMPT=... TARGET=local|azure)"
 	@echo "make eval        the specs' eval cases on each leaf (TRIALS=n)"
-	@echo "make foundry     create the Foundry project and model deployment in strands.yaml (az login)"
+	@echo "make foundry     create the Foundry project and model deployment in maf.yaml (az login)"
 	@echo "make apply       the four agents on Azure Container Apps; only this machine's IP may call them"
 	@echo "make measure     four topics through the orchestrator (RUNS=n TARGET=local|azure)"
 	@echo "make destroy     delete what apply made; the Foundry project stays"
@@ -37,10 +37,10 @@ sync:
 	$(LOOPGEN) sync $(if $(FROM),--from $(FROM))
 
 lock:
-	cd loopgen/template && uv pip compile -q --upgrade --python-version 3.14 --no-header --no-annotate requirements.in -o requirements.txt
+	cd loopgen/template && uv pip compile -q --upgrade --prerelease=if-necessary-or-explicit --python-version 3.14 --no-header --no-annotate requirements.in -o requirements.txt
 
 install:
-	python3 -m pip install pyyaml -r loopgen/template/requirements.in
+	python3 -m pip install --pre pyyaml -r loopgen/template/requirements.in
 
 lint:
 	ruff check .
@@ -52,8 +52,8 @@ test:
 	@echo "test OK"
 
 test-image: generate
-	docker build -q -t loopgen-strands-azure-test build/researcher
-	docker run --rm -v $(CURDIR):/repo:ro -w /repo -e PYTHONDONTWRITEBYTECODE=1 loopgen-strands-azure-test python3 -m unittest tests.test_pipeline tests.test_leaf
+	docker build -q -t loopgen-maf-azure-test build/researcher
+	docker run --rm -v $(CURDIR):/repo:ro -w /repo -e PYTHONDONTWRITEBYTECODE=1 loopgen-maf-azure-test python3 -m unittest tests.test_pipeline tests.test_leaf
 
 check: lint test
 	$(LOOPGEN) check

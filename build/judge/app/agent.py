@@ -2,10 +2,10 @@
 
 from typing import Literal
 
+from agent_framework import Agent
 from pydantic import BaseModel, Field
-from strands import Agent
 
-from app.leaf import Foundry
+from app.leaf import foundry
 
 MODEL = "gpt-5.4-mini"
 
@@ -25,13 +25,10 @@ class JudgeFeedback(BaseModel):
     feedback: str = Field(description="Detailed feedback on what is missing or needs clarification if status is 'fail'. If 'pass', a brief confirmation.")
 
 
-def make_agent(context_id: str) -> Agent:
-    """One agent per A2A context, so conversations stay apart."""
-    return Agent(
-        name="judge",
-        description="Evaluates research findings for completeness and accuracy.",
-        model=Foundry(MODEL),
-        system_prompt=INSTRUCTION,
-        structured_output_model=JudgeFeedback,
-        callback_handler=None,
-    )
+agent = Agent(
+    foundry(MODEL),
+    instructions=INSTRUCTION,
+    name="judge",
+    description="Evaluates research findings for completeness and accuracy.",
+    default_options={"response_format": JudgeFeedback},
+)

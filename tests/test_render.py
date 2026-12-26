@@ -36,10 +36,10 @@ class LeafTest(unittest.TestCase):
         self.assertEqual(constants(render.leaf_agent({**LOOP["leaves"]["researcher"], "instruction": text}))["INSTRUCTION"], text)
 
     def test_tools_and_schema(self):
-        self.assertIn("Foundry(MODEL, builtin_tools=[web_search])", render.leaf_agent(LOOP["leaves"]["researcher"]))
+        self.assertIn("tools=[web_search]", render.leaf_agent(LOOP["leaves"]["researcher"]))
         judge = render.leaf_agent(LOOP["leaves"]["judge"])
         self.assertIn('status: Literal["pass", "fail"]', judge)
-        self.assertIn("structured_output_model=JudgeFeedback", judge)
+        self.assertIn('default_options={"response_format": JudgeFeedback}', judge)
 
     def test_unsupported_spec_is_an_error(self):
         spec = LOOP["leaves"]["researcher"]

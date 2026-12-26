@@ -1,4 +1,4 @@
-"""The Azure side of strands.yaml: the Foundry project and its model, and the agents on Azure Container Apps."""
+"""The Azure side of maf.yaml: the Foundry project and its model, and the agents on Azure Container Apps."""
 
 from __future__ import annotations
 

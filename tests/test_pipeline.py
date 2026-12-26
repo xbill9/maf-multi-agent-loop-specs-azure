@@ -11,8 +11,7 @@ import unittest
 from dataclasses import replace
 
 import uvicorn
-from strands import Agent
-from strands.models import Model
+from agent_framework import Agent, BaseChatClient, ChatResponse, Message
 
 import tests.built  # noqa: F401
 
@@ -23,33 +22,22 @@ from app.pipeline import CARD_PATH, ExitWhen  # isort: skip
 FAIL, PASS = '{"status": "fail", "feedback": "more dates"}', '{"status": "pass", "feedback": "ok"}'
 
 
-class Scripted(Model):
+class Scripted(BaseChatClient):
     """Answers with the next line of its script and keeps the prompts it was sent."""
 
     def __init__(self, script):
-        self.script, self.prompts, self.searches = list(script), [], []
+        super().__init__()
+        self.script, self.prompts = list(script), []
 
-    def update_config(self, **_):
-        pass
+    def _inner_get_response(self, *, messages, stream, options, **_):
+        async def reply():
+            self.prompts.append("\n".join(m.text for m in messages))
+            text = self.script.pop(0)
+            if text is None:
+                raise RuntimeError("scripted failure")
+            return ChatResponse(messages=[Message("assistant", [text])])
 
-    def get_config(self):
-        return {"model_id": "scripted"}
-
-    async def structured_output(self, *_, **__):
-        raise NotImplementedError
-        yield
-
-    async def stream(self, messages, *_, **__):
-        self.prompts.append("\n".join(b.get("text", "") for m in messages for b in m["content"]))
-        text = self.script.pop(0)
-        if text is None:
-            raise RuntimeError("scripted failure")
-        yield {"messageStart": {"role": "assistant"}}
-        yield {"contentBlockStart": {"start": {}}}
-        for part in (text[:10], text[10:]):
-            yield {"contentBlockDelta": {"delta": {"text": part}}}
-        yield {"contentBlockStop": {}}
-        yield {"messageStop": {"stopReason": "end_turn"}}
+        return reply()
 
 
 def serve(name, model):
@@ -61,7 +49,7 @@ def serve(name, model):
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     os.environ["APP_URL"] = f"http://127.0.0.1:{port}"
-    served = leaf_app(lambda _ctx: Agent(name=name, description=name, model=model, callback_handler=None))
+    served = leaf_app(Agent(model, name=name, description=name))
     server = uvicorn.Server(uvicorn.Config(served, host="127.0.0.1", port=port, log_level="error"))
     threading.Thread(target=server.run, daemon=True).start()
     while not server.started:

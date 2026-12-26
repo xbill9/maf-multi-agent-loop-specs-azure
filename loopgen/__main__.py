@@ -1,10 +1,10 @@
-"""loopgen: build the course-creator loop on Strands Agents from the YAML specs.
+"""loopgen: build the course-creator loop on Microsoft Agent Framework from the YAML specs.
 
 python3 -m loopgen sync       copy specs/ from multi-agent-loop-agents-cli, pinned to its commit
 python3 -m loopgen plan       what generate would change
 python3 -m loopgen generate   specs -> build/
 python3 -m loopgen check      exit 1 if specs/ was edited here or build/ is stale
-python3 -m loopgen foundry    create the Foundry project and model deployment in strands.yaml
+python3 -m loopgen foundry    create the Foundry project and model deployment in maf.yaml
 python3 -m loopgen up         run every agent locally (python3, or --docker)
 python3 -m loopgen ask "..."  one prompt through the orchestrator
 python3 -m loopgen eval       the specs' eval cases against each leaf
@@ -58,14 +58,14 @@ IGNORED = {"__pycache__", ".ruff_cache"}
 
 
 def load_specs() -> dict:
-    """specs/loop.yaml with the leaf specs in it and strands.yaml on top."""
+    """specs/loop.yaml with the leaf specs in it and maf.yaml on top."""
     loop = yaml.safe_load((SPECS / "loop.yaml").read_text())
-    over = yaml.safe_load((ROOT / "strands.yaml").read_text())
+    over = yaml.safe_load((ROOT / "maf.yaml").read_text())
     loop.update({k: over[k] for k in ("foundry", "container_apps", "local_ports")})
 
     def mapped(kind: str, name: str) -> str:
         if name not in over[kind]:
-            raise render.SpecError(f"strands.yaml has no entry for {name!r} under {kind}")
+            raise render.SpecError(f"maf.yaml has no entry for {name!r} under {kind}")
         return over[kind][name]
 
     leaves = {}
@@ -88,7 +88,7 @@ def project_dir(name: str) -> str:
 
 
 def image(name: str) -> str:
-    return f"loopgen-strands-azure-{project_dir(name)}"
+    return f"loopgen-maf-azure-{project_dir(name)}"
 
 
 def files_in(d: Path) -> dict[str, Path]:
@@ -104,7 +104,7 @@ def spec_hashes() -> dict[str, str]:
 
 def cmd_sync(args) -> int:
     """Copy specs/ at the source repo's HEAD commit and record the commit and file hashes."""
-    source = yaml.safe_load((ROOT / "strands.yaml").read_text())["source"]
+    source = yaml.safe_load((ROOT / "maf.yaml").read_text())["source"]
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp) / "repo"
         subprocess.run(["git", "clone", "-q", "--depth", "1", args.source or source, str(repo)], check=True)

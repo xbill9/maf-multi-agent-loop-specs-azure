@@ -1,9 +1,9 @@
-"""The orchestrator's runtime: a pipeline of steps and loops as one Strands Graph over A2A agents.
+"""The orchestrator's runtime: a pipeline of steps and loops as one Agent Framework workflow over A2A agents.
 
 The generated app/agent.py declares a Pipeline. `Pipeline.next_agent` is the control
-flow, in one pure function; the graph has an edge between every pair of agents, open
-only when the target is the next agent. A node therefore gets the original task plus
-the latest reply of every other agent that has run.
+flow, in one pure function; each workflow edge is open only when its target is the next
+agent. The message passed along the edges is a Progress: the task, who has run, and
+each agent's latest reply.
 """
 
 from __future__ import annotations
@@ -13,23 +13,23 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from itertools import pairwise
 
 import httpx
-from a2a.client import ClientConfig
+from a2a.client import A2ACardResolver
+from a2a.types import TaskState
+from agent_framework import Executor, WorkflowBuilder, WorkflowContext, handler
+from agent_framework.a2a import A2AAgent
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from strands.agent.a2a_agent import A2AAgent
-from strands.multiagent import GraphBuilder
-from strands.multiagent.base import Status
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 log = logging.getLogger("loop.pipeline")
 
 CARD_PATH = "/.well-known/agent-card.json"
-# The text Strands' A2A server puts in a failed task; A2AAgent returns it as an ordinary reply.
-REMOTE_FAILURE = "Agent execution failed"
+FAILED_STATES = (TaskState.TASK_STATE_FAILED, TaskState.TASK_STATE_REJECTED, TaskState.TASK_STATE_CANCELED)
 
 
 # --------------------------------------------------------------------------- the declaration
@@ -103,55 +103,59 @@ class Pipeline:
         ex = loop.exit_when
         return ex is not None and ex.met(replies.get(self.saves[ex.state], ""))
 
-    def graph(self, executors: dict):
-        """The Strands Graph over `executors` (agent name -> any Strands agent)."""
-        b = GraphBuilder()
-        for name, executor in executors.items():
-            b.add_node(executor, name)
+    def edges(self) -> list[tuple[str, str]]:
+        """Every hand-over the declaration allows."""
+        out = []
+        for i, step in enumerate(self.steps):
+            agents = self._agents(step)
+            out += pairwise(agents)
+            if isinstance(step, Loop) and step.max_iterations > 1:
+                out.append((agents[-1], agents[0]))
+            if i + 1 < len(self.steps):
+                out.append((agents[-1], self._agents(self.steps[i + 1])[0]))
+        return out
+
+    def prompt(self, progress: Progress) -> str:
+        """The task, then the latest reply of every agent so far under its state key from the spec."""
+        labels = {agent: key for key, agent in self.saves.items()}
+        parts = [f"{labels.get(a, a)}:\n{text}" for a, text in progress.replies.items()]
+        return "\n\n".join([progress.task, *parts])
+
+    def workflow(self, agents: dict[str, RemoteAgent]):
+        """The Agent Framework workflow over the remote agents."""
+        turns = {name: Turn(self, agent) for name, agent in agents.items()}
 
         def opens(target: str):
-            def condition(state) -> bool:
-                replies = {n: reply_text(r) for n, r in state.results.items()}
-                return self.next_agent([n.node_id for n in state.execution_order], replies) == target
+            return lambda p: self.next_agent(p.order, p.replies) == target
 
-            return condition
-
-        for a in executors:
-            for z in executors:
-                if a != z:
-                    b.add_edge(a, z, condition=opens(z))
-        b.set_entry_point(self.entry)
-        b.set_max_node_executions(self.max_turns)
-        b.reset_on_revisit(True)
+        b = WorkflowBuilder(name=self.name, start_executor=turns[self.entry], max_iterations=self.max_turns + 1)
+        for a, z in self.edges():
+            b.add_edge(turns[a], turns[z], condition=opens(z))
         return b.build()
 
-    async def run(self, prompt: str, executors: dict | None = None) -> AsyncIterator[dict]:
+    async def run(self, prompt: str) -> AsyncIterator[dict]:
         """Run the pipeline; yield a dict per agent turn, then one for the outcome."""
         t0, started = time.time(), {}
-        order: list[str] = []
-        replies: dict[str, str] = {}
-        own = executors is None
-        if own:
-            executors = {name: RemoteAgent(name, url) for name, url in self.cards.items()}
+        progress = None
+        agents = {name: RemoteAgent(name, url) for name, url in self.cards.items()}
         try:
-            async for ev in self.graph(executors).stream_async(prompt):
-                kind, node = ev.get("type"), ev.get("node_id")
-                if kind == "multiagent_node_start":
-                    started[node] = time.time()
-                elif kind == "multiagent_node_stop":
-                    order.append(node)
-                    replies[node] = reply_text(ev["node_result"])
+            async for ev in self.workflow(agents).run(Progress(prompt), stream=True):
+                if ev.type == "executor_invoked":
+                    started[ev.executor_id] = time.time()
+                elif ev.type == "output":
+                    progress, node = ev.data, ev.data.order[-1]
                     turn = {
                         "type": "turn",
                         "agent": node,
-                        "round": order.count(node),
+                        "round": progress.order.count(node),
                         "seconds": round(time.time() - started[node], 2),
-                        "text": replies[node],
+                        "text": progress.replies[node],
                     }
                     log.info("%s round %d, %.1f s", node, turn["round"], turn["seconds"])
                     yield turn
-                elif kind == "multiagent_result" and ev["result"].status != Status.COMPLETED:
-                    raise RuntimeError(f"graph ended {ev['result'].status.value} after {order}")
+            if progress is None or self.next_agent(progress.order, progress.replies) is not None:
+                raise RuntimeError(f"workflow stopped early, after {progress and progress.order}")
+            order, replies = progress.order, progress.replies
             loops = {
                 s.name: {"rounds": order.count(s.agents[-1]), "exited": self.exited(s, replies)}
                 for s in self.steps
@@ -166,46 +170,64 @@ class Pipeline:
                 "text": replies[order[-1]],
             }
         finally:
-            if own:
-                for agent in executors.values():
-                    await agent.http.aclose()
+            for agent in agents.values():
+                await agent.http.aclose()
 
 
-def reply_text(node_result) -> str:
-    return str(node_result.result).strip()
+# --------------------------------------------------------------------------- the workflow's parts
+
+
+@dataclass(frozen=True)
+class Progress:
+    """The workflow's message: what has happened so far."""
+
+    task: str
+    order: list[str] = field(default_factory=list)
+    replies: dict[str, str] = field(default_factory=dict)
+
+    def add(self, agent: str, reply: str) -> Progress:
+        return Progress(self.task, [*self.order, agent], {**self.replies, agent: reply})
+
+
+class Turn(Executor):
+    """One agent's place in the workflow: ask it, record the reply, pass the progress on."""
+
+    def __init__(self, pipeline: Pipeline, agent: RemoteAgent):
+        super().__init__(id=agent.name)
+        self.pipeline, self.agent = pipeline, agent
+
+    @handler
+    async def take(self, progress: Progress, ctx: WorkflowContext[Progress, Progress]) -> None:
+        after = progress.add(self.id, await self.agent.ask(self.pipeline.prompt(progress)))
+        await ctx.yield_output(after)
+        if self.pipeline.next_agent(after.order, after.replies) is not None:
+            await ctx.send_message(after)
 
 
 # --------------------------------------------------------------------------- remote agents
 
 
-class RemoteAgent(A2AAgent):
-    """A leaf agent over A2A, for one pipeline run.
-
-    From its second turn on, it is sent its own previous reply with the new input: each
-    A2A call starts a new context on the leaf, and the graph passes on other agents' replies only.
-    A failed or empty remote call raises, so the run stops there.
-    """
+class RemoteAgent:
+    """A leaf agent over A2A, for one pipeline run. A failed or empty remote call raises, so the run stops there."""
 
     def __init__(self, name: str, card_url: str, timeout: float = 600.0):
+        self.name, self.base = name, card_url.removesuffix(CARD_PATH)
         self.http = httpx.AsyncClient(follow_redirects=True, timeout=timeout)
-        self.previous: str | None = None
-        super().__init__(
-            endpoint=card_url.removesuffix(CARD_PATH),
-            name=name,
-            client_config=ClientConfig(httpx_client=self.http),
-        )
+        self.agent: A2AAgent | None = None
 
-    async def stream_async(self, prompt=None, **kwargs):
-        if self.previous is not None:
-            blocks = [{"text": prompt}] if isinstance(prompt, str) else list(prompt)
-            prompt = [*blocks, {"text": f"\nYour previous reply:\n{self.previous}"}]
-        async for event in super().stream_async(prompt, **kwargs):
-            if "result" in event:
-                text = str(event["result"]).strip()
-                if text in ("", REMOTE_FAILURE):
-                    raise RuntimeError(f"{self.name}: {text or 'empty reply'} (see that service's log)")
-                self.previous = text
-            yield event
+    async def ask(self, prompt: str) -> str:
+        if self.agent is None:
+            card = await A2ACardResolver(self.http, self.base).get_agent_card()
+            self.agent = A2AAgent(name=self.name, agent_card=card, http_client=self.http)
+        reply = await self.agent.run(prompt)
+        # For a failed task A2AAgent returns ordinary text, so read the state from the A2A task itself.
+        for raw in reply.raw_representation or []:
+            state = getattr(getattr(raw, "status", None), "state", None)
+            if state in FAILED_STATES:
+                raise RuntimeError(f"{self.name}: {TaskState.Name(state)} (see that service's log)")
+        if not reply.text.strip():
+            raise RuntimeError(f"{self.name}: empty reply (see that service's log)")
+        return reply.text.strip()
 
 
 # --------------------------------------------------------------------------- server

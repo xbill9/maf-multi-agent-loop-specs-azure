@@ -1,9 +1,9 @@
-# What this Azure build changes on top of specs/, which is a copy of the specs in
-# multi-agent-loop-agents-cli. Edit the agents there, then `make sync` here.
+# What the Microsoft Agent Framework build changes on top of specs/, which is a copy of the
+# specs in multi-agent-loop-agents-cli. Edit the agents there, then `make sync` here.
 
 source: https://github.com/xbill9/multi-agent-loop-agents-cli
 
-# The specs name Google's model and search tool; this build runs on Microsoft Foundry.
+# The specs name Google's model and search tool; this build runs on Azure.
 # A model or tool with no entry here is an error.
 models:
   gemini-3-flash-preview: gpt-5.4-mini
@@ -12,15 +12,15 @@ tools:
 
 # What `make foundry` creates: a Foundry account and project, and one pay-per-token deployment per model.
 foundry:
-  resource_group: strands-spec-rg
+  resource_group: maf-spec-azure-rg
   location: eastus2
-  project: strands-spec
+  project: maf-spec-azure
   deployments:
     gpt-5.4-mini: {version: "2026-03-17", sku: GlobalStandard, capacity: 500}  # 500,000 tokens a minute
 
 # What `make apply` creates for the agents, in a resource group that `make destroy` deletes.
 container_apps:
-  resource_group: strands-spec-apps-rg
+  resource_group: maf-spec-azure-apps-rg
   location: eastus2
   cpu: 0.5
   memory: 1Gi
