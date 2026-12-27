@@ -1,4 +1,4 @@
 devto = https://dev.to/xbill/building-cross-platform-agents-from-yaml-a-four-agent-microsoft-agent-framework-loop-on-azure-5f18
-medium = PENDING
+medium = https://xbill999.medium.com/building-cross-platform-agents-from-yaml-a-four-agent-microsoft-agent-framework-loop-on-azure-bcbb288da8b1
 repo = https://github.com/xbill9/maf-multi-agent-loop-specs-azure
 linkedin-article = PENDING
