@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Building Cross-Platform Agents From YAML: A Four-Agent Microsoft Agent Framework Loop on Azure Container Apps</title>
+  <meta name="description" content="The YAML specs behind a four-agent ADK loop generate a Microsoft Agent Framework build for Azure Container Apps. A 34-line file maps the model and the search tool to Microsoft Foundry, and the specs stay unchanged." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>This article provides a step by step guide to generating a Microsoft
+Agent Framework multi-agent loop from YAML specs and deploying it to
+Azure Container Apps. The specs were written for Google's ADK: a
+researcher, a judge, a content builder and an orchestrator. A small
+generator turns the same files into four Agent Framework projects that
+run on <code>gpt-5.4-mini</code> in Microsoft Foundry.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/maf-multi-agent-loop-specs-azure/main/article/medium/img/devto-cover.5f8ecc96.jpg" alt="Building Cross-Platform Agents From YAML: A Four-Agent Microsoft Agent Framework Loop on Azure Container Apps" /></figure>
+<p><a
+href="https://github.com/xbill9/maf-multi-agent-loop-specs-azure">https://github.com/xbill9/maf-multi-agent-loop-specs-azure</a></p>
+<p><strong>158 lines of specs carry over unchanged, and a 34-line file
+maps them to Azure.</strong> On Azure Container Apps, 20 of 20 runs
+wrote a course, and the judge passed the research in 13 of them. The
+other 7 used all three rounds without a pass. The number of rounds sets
+the time: a median of 14.3 s for one round and 42.5 s for three.</p>
+<hr />
+<h4 id="what-is-being-generated">What Is Being Generated?</h4>
+<p>The specs come from <a
+href="https://github.com/xbill9/multi-agent-loop-agents-cli">multi-agent-loop-agents-cli</a>,
+which turns them into ADK projects on Cloud Run. That build is covered
+in <a
+href="https://dev.to/gde/agents-from-specs-generating-a-four-agent-adk-loop-with-agents-cli-20-plan-and-apply-included-1l9e">Agents
+From Specs</a>, and the AWS build in <a
+href="https://dev.to/aws-builders/building-cross-platform-agents-from-yaml-a-four-agent-strands-loop-on-bedrock-agentcore-3b06">A
+Four-Agent Strands Loop on Bedrock AgentCore</a>. The researcher and the
+judge take turns until the judge returns <code>pass</code>, for up to
+three rounds. The content builder then writes the course.</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/maf-multi-agent-loop-specs-azure/main/article/medium/img/devto-maf-agents-from-specs-table-1.png"
+alt="Table: In the spec, ADK build, Agent Framework build" /></p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An Azure subscription where you can create a Foundry resource and
+assign a role on it</li>
+<li>The Azure CLI, signed in with <code>az login</code></li>
+<li>Docker, <code>python3</code>, <code>git</code> and
+<code>make</code></li>
+</ul>
+<pre class="bash"><code>git clone https://github.com/xbill9/maf-multi-agent-loop-specs-azure
+cd maf-multi-agent-loop-specs-azure
+make install
+make check</code></pre>
+<p><code>make check</code> needs no credentials. It runs the linter and
+20 offline tests, and confirms that the generated code matches the
+specs.</p>
+<hr />
+<h4 id="step-1--map-the-specs-to-azure">Step 1 — Map the Specs to
+Azure</h4>
+<p>The specs name Google's model and search tool. <code>maf.yaml</code>
+holds everything that differs on Azure. The top of the file maps the
+names, and the next block describes the model deployment:</p>
+<pre class="yaml"><code>models:
+  gemini-3-flash-preview: gpt-5.4-mini
+tools:
+  google_search: web_search  # Foundry&#39;s built-in web search
+ 
+foundry:
+  resource_group: maf-spec-azure-rg
+  location: eastus2
+  project: maf-spec-azure
+  deployments:
+    gpt-5.4-mini: {version: &quot;2026-03-17&quot;, sku: GlobalStandard, capacity: 500}  # 500,000 tokens a minute</code></pre>
+<p>A model or tool with no entry in this file stops the generator with
+an error. So does a spec key it does not know, which means a new field
+in the specs cannot be dropped without notice.</p>
+<hr />
+<h4 id="step-2--generate-the-projects">Step 2 — Generate the
+Projects</h4>
+<pre class="bash"><code>make generate
+generated researcher, judge, content-builder, orchestrator in build/</code></pre>
+<p>The judge's spec has a prompt and an output schema. They become a
+Pydantic model and an agent in <code>build/judge/app/agent.py</code>,
+shown here with the prompt and field descriptions left out:</p>
+<pre class="python"><code>class JudgeFeedback(BaseModel):
+    &quot;&quot;&quot;Structured feedback from the Judge agent.&quot;&quot;&quot;
+ 
+    status: Literal[&quot;pass&quot;, &quot;fail&quot;]
+    feedback: str
+ 
+ 
+agent = Agent(
+    foundry(MODEL),
+    instructions=INSTRUCTION,
+    name=&quot;judge&quot;,
+    description=&quot;Evaluates research findings for completeness and accuracy.&quot;,
+    default_options={&quot;response_format&quot;: JudgeFeedback},
+)</code></pre>
+<p>The orchestrator's block becomes a declaration of the loop:</p>
+<pre class="python"><code>research_loop = Loop(
+    name=&quot;research_loop&quot;,
+    agents=(
+        &quot;researcher&quot;,
+        &quot;judge&quot;,
+    ),
+    max_iterations=3,
+    exit_when=ExitWhen(state=&quot;judge_feedback&quot;, field=&quot;status&quot;, equals=&quot;pass&quot;),
+)</code></pre>
+<hr />
+<h4 id="step-3--run-the-loop-as-a-workflow">Step 3 — Run the Loop as a
+Workflow</h4>
+<p>An Agent Framework workflow has executors and edges, and an edge can
+carry a condition. The runtime adds an edge for every hand-over the spec
+allows, including the one from the judge back to the researcher. Each
+edge opens only when its target runs next:</p>
+<pre class="python"><code>b = WorkflowBuilder(name=self.name, start_executor=turns[self.entry], max_iterations=self.max_turns + 1)
+for a, z in self.edges():
+    b.add_edge(turns[a], turns[z], condition=opens(z))
+return b.build()</code></pre>
+<p>One function, <code>next_agent</code>, decides who runs next from the
+turns so far. It reads the judge's <code>status</code> field in Python
+with no model call. The message on the edges carries the request, the
+order of turns and each agent's latest reply.</p>
+<hr />
+<h4 id="step-4--plan-an-edit">Step 4 — Plan an Edit</h4>
+<p>Change <code>max_iterations: 3</code> to <code>4</code> in the specs
+and ask for the diff:</p>
+<pre class="bash"><code>make diff
+  ~orchestrator/app/agent.py
+--- build/orchestrator/app/agent.py
++++ specs/orchestrator/app/agent.py
+@@ -7,7 +7,7 @@
+ research_loop = Loop(
+     name=&quot;research_loop&quot;,
+     agents=(&quot;researcher&quot;, &quot;judge&quot;,),
+-    max_iterations=3,
++    max_iterations=4,
+     exit_when=ExitWhen(state=&quot;judge_feedback&quot;, field=&quot;status&quot;, equals=&quot;pass&quot;),
+ )
+ 
+1 file(s) in build/ would change</code></pre>
+<p><code>build/</code> is committed, so a spec edit and the code it
+generates can be reviewed together.</p>
+<hr />
+<h4 id="step-5--create-the-foundry-project">Step 5 — Create the Foundry
+Project</h4>
+<pre class="bash"><code>make foundry
+gpt-5.4-mini 2026-03-17 on maf-spec-azure-foundry-SUBID
+endpoint https://maf-spec-azure-foundry-SUBID.services.ai.azure.com/api/projects/maf-spec-azure
+ 
+real    7m7.471s</code></pre>
+<p>This creates a Foundry account, a project and one pay-per-token model
+deployment, and gives the signed-in user the <code>Foundry User</code>
+role. The agents use Entra identities, so there is no API key to
+store.</p>
+<hr />
+<h4 id="step-6--apply-to-azure-container-apps">Step 6 — Apply to Azure
+Container Apps</h4>
+<pre class="bash"><code>make apply
+maf-spec-azure-env, mafspecazureSUBID and maf-spec-azure-agents ready
+Login Succeeded
+judge            https://judge.internal.ENV_ID.eastus2.azurecontainerapps.io
+orchestrator     https://orchestrator.ENV_ID.eastus2.azurecontainerapps.io
+content_builder  https://content-builder.internal.ENV_ID.eastus2.azurecontainerapps.io
+researcher       https://researcher.internal.ENV_ID.eastus2.azurecontainerapps.io
+ 
+real    2m57.783s</code></pre>
+<p>One command builds and pushes four images and creates a registry, an
+environment, a managed identity and four apps with 0.5 vCPU and 1 GiB
+each. The identity may pull the images and call the model.</p>
+<hr />
+<h4 id="step-7--ask-for-a-course">Step 7 — Ask for a Course</h4>
+<pre class="bash"><code>make ask TARGET=azure
+[researcher round 1, 14.79 s] Absolutely — here’s a ready-to-use **course on the history of coffee**. It’s designed as a flexible humanities / world history course that c
+[judge round 1, 5.27 s] {&quot;status&quot;:&quot;pass&quot;,&quot;feedback&quot;:&quot;The research findings are sufficient to create a high-quality course. They include a clear course structure, le
+[content_builder round 1, 9.49 s] # Coffee: A Global History from Ethiopia to the Modern Cup  ## Course Description  Coffee is more than a beverage. It is a crop, a commodity
+ 
+29.58 s, loops {&#39;research_loop&#39;: {&#39;rounds&#39;: 1, &#39;exited&#39;: True}}, last reply from content_builder: 8172 chars</code></pre>
+<hr />
+<h4 id="step-8--check-the-access">Step 8 — Check the Access</h4>
+<p>The three workers have internal ingress, so only apps in the same
+environment reach them. The orchestrator is public with one IP rule, set
+to the address of the machine that ran <code>make apply</code>. The last
+line changes that rule to another address and calls again:</p>
+<pre class="plaintext"><code>orchestrator /health, this machine&#39;s address allowed: 200
+researcher agent card from outside: 404
+judge agent card from outside: 404
+content-builder agent card from outside: 404
+orchestrator /health, only 192.0.2.1 allowed: 403</code></pre>
+<p>The IP rule is the orchestrator's only access control. Add
+authentication before opening it to anyone else.</p>
+<hr />
+<h4 id="step-9--watch-the-judge-say-no">Step 9 — Watch the Judge Say
+No</h4>
+<p>"Create a course about the Agent2Agent protocol's agent card fields"
+is the hardest of the four test topics. One run on Azure:</p>
+<pre class="plaintext"><code>[researcher round 1, 7.9 s] Here’s a course outline you can use to teach the **Agent2Agent (A2A) protocol’s agent card fields**. The official A2A/Agent Mesh docs show t
+[judge round 1, 2.04 s] {&quot;status&quot;:&quot;fail&quot;,&quot;feedback&quot;:&quot;The outline is a solid start, but it is not yet sufficient for a high-quality course on the A2A agent card fiel
+[researcher round 2, 13.82 s] Here’s a **revised course** grounded in the official A2A agent card schema and the SDK/spec artifacts, with the earlier generic assumptions 
+[judge round 2, 2.25 s] {&quot;status&quot;:&quot;fail&quot;,&quot;feedback&quot;:&quot;The findings are still not sufficient for a high-quality course. You have a plausible field list, but the resea
+[researcher round 3, 3.8 s] I can help with that, but I need to be careful: the current findings are **not yet strong enough to build a fully authoritative course** abo
+[judge round 3, 1.78 s] {&quot;status&quot;:&quot;fail&quot;,&quot;feedback&quot;:&quot;The findings are still not sufficient for a high-quality course. You have a plausible field list, but the resea
+[content_builder round 1, 7.62 s] # Course: Understanding Agent2Agent (A2A) Agent Card Fields  ## Course Overview  The A2A Agent Card is the discovery document an agent expos
+ 
+39.25 s, loops {&#39;research_loop&#39;: {&#39;rounds&#39;: 3, &#39;exited&#39;: False}}, last reply from content_builder: 7472 chars</code></pre>
+<p>The judge asked for exact data types and required fields from the
+official schema. In round three the researcher replied that it had not
+verified them. The course was still written, and its overview says the
+findings "do <strong>not yet fully verify the canonical A2A
+schema</strong>".</p>
+<hr />
+<h4 id="mag_right-tip-read-the-loops-exit-flag">🔎 Tip: Read the Loop's
+Exit Flag</h4>
+<p>When the rounds run out, the loop hands over to the content builder,
+as ADK's <code>LoopAgent</code> does. The last line of the reply records
+it:</p>
+<pre class="plaintext"><code>&quot;loops&quot;: {&quot;research_loop&quot;: {&quot;rounds&quot;: 3, &quot;exited&quot;: false}}</code></pre>
+<p>A caller that publishes the course should check <code>exited</code>
+first.</p>
+<hr />
+<h4 id="mag_right-tip-read-the-a2a-task-state">🔎 Tip: Read the A2A Task
+State</h4>
+<p>When a remote agent fails, <code>A2AAgent</code> returns the failure
+as ordinary reply text. A pipeline that reads only the text would pass
+the error on to the judge as research. <code>RemoteAgent</code> in
+<code>pipeline.py</code> reads the state of the A2A task and stops the
+run if it is failed, rejected or canceled. An offline test covers an
+agent that crashes.</p>
+<hr />
+<h4 id="mag_right-tip-plan-for-the-cold-start">🔎 Tip: Plan for the Cold
+Start</h4>
+<p>With <code>min_replicas: 0</code>, every app stops when it is idle,
+and each agent starts when it is first called. One coffee run with all
+four apps at zero took 123.5 s at the client, against a median of 14.3 s
+for one-round runs on warm apps. The orchestrator's own clock starts
+once it is up:</p>
+<pre class="plaintext"><code>100.62 s, loops {&#39;research_loop&#39;: {&#39;rounds&#39;: 1, &#39;exited&#39;: True}}, last reply from content_builder: 8209 chars</code></pre>
+<p>Setting <code>min_replicas: 1</code> in <code>maf.yaml</code> keeps
+the apps running, and is billed. That setting was not tested here.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>The same four topics, five runs each, four at a time, with the same
+images in both columns:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/maf-multi-agent-loop-specs-azure/main/article/medium/img/devto-maf-agents-from-specs-table-2.png"
+alt="Table: Agents on this machine, Agents on Container Apps" /></p>
+<p>At the same number of rounds, the two columns are close. The topic
+makes the difference:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/maf-multi-agent-loop-specs-azure/main/article/medium/img/devto-maf-agents-from-specs-table-3.png"
+alt="Table: Topic, Local: judge passed, Azure: judge passed" /></p>
+<p>The specs carry their own eval cases. They ran against the local
+agents, five trials per case:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/maf-multi-agent-loop-specs-azure/main/article/medium/img/devto-maf-agents-from-specs-table-4.png"
+alt="Table: Agent, Check, Passed" /></p>
+<hr />
+<h4 id="step-10--tear-it-down">Step 10 — Tear It Down</h4>
+<pre class="bash"><code>make destroy
+az group delete -n maf-spec-azure-rg --yes
+az cognitiveservices account purge -l eastus2 -g maf-spec-azure-rg -n maf-spec-azure-foundry-SUBID</code></pre>
+<p><code>make destroy</code> deletes the apps, the registry, the
+environment and the identity. It took 25 minutes 18 seconds, spent
+waiting for Azure to delete the resource group. The second command
+deletes the Foundry project and took 63 seconds. Azure keeps a deleted
+Foundry account in a recoverable state, and the last command removes it
+for good.</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>Shared specs fit a team that runs the same agents on more than one
+cloud, or wants to compare frameworks with the prompts held constant. A
+prompt edit happens once and each build picks it up. Container Apps fits
+when the agents already ship as containers and should cost no compute
+while idle. For one Agent Framework loop on one cloud, writing the
+agents by hand is less to maintain.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to run a four-agent loop on Azure
+Container Apps from specs written for another framework. The key to the
+solution was a small mapping file for the model and the search tool,
+with an Agent Framework workflow standing in for ADK's loop. The results
+were:</p>
+<ul>
+<li>🟢 158 lines of specs unchanged, plus 34 lines of mapping, generate
+four Agent Framework projects</li>
+<li>🟢 Foundry project in 7 minutes 7 seconds, four container apps in 2
+minutes 58 seconds</li>
+<li>🟢 20 of 20 runs on Azure wrote a course</li>
+<li>🟢 The workers answer 404 from outside, and the orchestrator answers
+403 to an address off its list</li>
+<li>🟢 Evals: 90 of 90 trials passed</li>
+<li>⚠️ Three rounds take about three times as long as one: 42.5 s
+against 14.3 s</li>
+<li>⚠️ A run with every app at zero took 123.5 s, so plan for the cold
+start</li>
+<li>⚠️ <code>make destroy</code> took 25 minutes 18 seconds</li>
+<li>❌ The judge never passed the research in 7 of 20 runs on Azure and
+10 of 20 locally</li>
+<li>❌ When every round fails, the course is still written, so read the
+exit flag</li>
+</ul>
+<p>Scope: one region (eastus2), one model (<code>gpt-5.4-mini</code>,
+version 2026-03-17), 20 runs per column on 2026-12-27 UTC. Both columns
+ran at the same time against two separate Foundry deployments of the
+same model, version and capacity. The agents ran Agent Framework 1.29.0
+with a2a-sdk 1.4.1 on Python 3.14.11. The evals ran on the local agents
+only. The facts in the generated courses were not checked.</p>
+<p>The strategy for generating a Microsoft Agent Framework loop from
+shared specs and deploying it to Azure Container Apps was validated with
+an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/maf-multi-agent-loop-specs-azure">maf-multi-agent-loop-specs-azure
+on GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/multi-agent-loop-agents-cli">multi-agent-loop-agents-cli:
+the specs and the ADK build</a></li>
+<li><a href="https://github.com/microsoft/agent-framework">Microsoft
+Agent Framework on GitHub</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview">Ingress
+in Azure Container Apps</a></li>
+</ul>
+</body>
+</html>
