@@ -1,0 +1,14 @@
+   58 specs/loop.yaml
+   36 specs/agents/content_builder.yaml
+   50 specs/agents/judge.yaml
+   14 specs/agents/researcher.yaml
+   34 maf.yaml
+  197 loopgen/azure.py
+    0 loopgen/__init__.py
+  471 loopgen/__main__.py
+  159 loopgen/render.py
+    6 loopgen/template/leaf_main.py
+  108 loopgen/template/leaf.py
+    6 loopgen/template/orchestrator_main.py
+  260 loopgen/template/pipeline.py
+ 1399 total

@@ -1,0 +1,75 @@
+{
+  "target": "local",
+  "runs_per_topic": 5,
+  "concurrency": 2,
+  "topics": {
+    "coffee": {
+      "runs": 5,
+      "courses": 5,
+      "judge_passed": 5,
+      "rounds": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": {
+        "min": 12.33,
+        "median": 14.29,
+        "max": 19.18
+      }
+    },
+    "curling": {
+      "runs": 5,
+      "courses": 5,
+      "judge_passed": 2,
+      "rounds": [
+        1,
+        1,
+        3,
+        3,
+        3
+      ],
+      "seconds": {
+        "min": 14.05,
+        "median": 41.42,
+        "max": 57.98
+      }
+    },
+    "tokyo": {
+      "runs": 5,
+      "courses": 5,
+      "judge_passed": 3,
+      "rounds": [
+        3,
+        3,
+        1,
+        3,
+        1
+      ],
+      "seconds": {
+        "min": 12.79,
+        "median": 39.39,
+        "max": 45.34
+      }
+    },
+    "a2a": {
+      "runs": 5,
+      "courses": 5,
+      "judge_passed": 0,
+      "rounds": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "seconds": {
+        "min": 46.75,
+        "median": 53.26,
+        "max": 60.7
+      }
+    }
+  }
+}

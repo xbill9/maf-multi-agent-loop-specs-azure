@@ -1,0 +1,6 @@
+[researcher round 1, 36.31 s] Here’s a ready-to-use course design for **“The History of Coffee”**. It’s organized as a 6-week university-style short course, but you can e
+[judge round 1, 28.87 s] {"status":"pass","feedback":"The research findings are sufficient to create a high-quality course on the history of coffee. They cover the m
+[content_builder round 1, 35.41 s] # The History of Coffee: From Ethiopian Forests to the Global Café  ## Course Overview  This course explores coffee’s journey from its origi
+
+100.62 s, loops {'research_loop': {'rounds': 1, 'exited': True}}, last reply from content_builder: 8209 chars
+client seconds: 123.466770805

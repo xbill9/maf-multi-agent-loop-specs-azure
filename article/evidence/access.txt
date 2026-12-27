@@ -1,0 +1,5 @@
+orchestrator /health, this machine's address allowed: 200
+researcher agent card from outside: 404
+judge agent card from outside: 404
+content-builder agent card from outside: 404
+orchestrator /health, only 192.0.2.1 allowed: 403

@@ -1,0 +1,46 @@
+versions installed in the image that ran (loopgen-maf-azure-researcher):
+a2a-sdk==1.4.1
+agent-framework-a2a==1.0.0b261215
+agent-framework-core==1.29.0
+agent-framework-foundry==2.1.0
+agent-framework-openai==1.19.1
+azure-identity==1.27.1
+openai==3.76.1
+Python 3.14.11
+container size in maf.yaml: 0.5 vCPU, 1Gi
+azure (20261227T012809Z-azure-loops): 20 of 20 runs wrote a course
+  judge passed: 13 of 20
+  passed in round one: 8 of 20
+  used all rounds without a pass: 7 of 20
+  median run: 29.8 s
+  1 round(s): 8 runs, median 14.3 s
+  2 round(s): 3 runs, median 28.2 s
+  3 round(s): 9 runs, median 42.5 s
+  coffee: judge passed 5 of 5, median 18.4 s, rounds [1, 1, 1, 2, 3]
+  curling: judge passed 4 of 5, median 22.7 s, rounds [1, 1, 2, 2, 3]
+  tokyo: judge passed 3 of 5, median 37.9 s, rounds [1, 1, 3, 3, 3]
+  a2a: judge passed 1 of 5, median 52.7 s, rounds [1, 3, 3, 3, 3]
+  researcher: 41 calls, median 8.3 s
+  judge: 41 calls, median 1.9 s
+  content_builder: 20 calls, median 6.8 s
+local (20261227T012830Z-local-loops): 20 of 20 runs wrote a course
+  judge passed: 10 of 20
+  passed in round one: 9 of 20
+  used all rounds without a pass: 10 of 20
+  median run: 39.5 s
+  1 round(s): 9 runs, median 14.1 s
+  2 round(s): 0 runs
+  3 round(s): 11 runs, median 46.8 s
+  coffee: judge passed 5 of 5, median 14.3 s, rounds [1, 1, 1, 1, 1]
+  curling: judge passed 2 of 5, median 41.4 s, rounds [1, 1, 3, 3, 3]
+  tokyo: judge passed 3 of 5, median 39.4 s, rounds [1, 1, 3, 3, 3]
+  a2a: judge passed 0 of 5, median 53.3 s, rounds [3, 3, 3, 3, 3]
+  researcher: 42 calls, median 8.8 s
+  judge: 42 calls, median 2.3 s
+  content_builder: 20 calls, median 6.7 s
+evals (20261227T012830Z-local), 5 trials per case
+  researcher: 20 of 20 passed, 0 errors
+  judge: 50 of 50 passed, 0 errors
+  content_builder: 20 of 20 passed, 0 errors
+  all agents: 90 of 90 passed
+cold run, every app at zero replicas: 123.5 s at the client

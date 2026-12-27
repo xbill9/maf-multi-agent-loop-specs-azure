@@ -1,0 +1,29 @@
+17SUBID
+python3 -m loopgen foundry
+gpt-5.4-mini 2026-03-17 on maf-spec-azure-foundry-SUBID
+endpoint https://maf-spec-azure-foundry-SUBID.services.ai.azure.com/api/projects/maf-spec-azure
+
+real	7m7.471s
+user	0m5.540s
+sys	0m0.743s
+17SUBID
+python3 -m loopgen apply
+building loopgen-maf-azure-researcher
+sha256:00ea2e7fea97e7c71418311a0d662f597ff35bb39e87852fa675bf46SUBID
+building loopgen-maf-azure-judge
+sha256:7f35e2b711a6b0b914543ca392779ac6f2489f9dbafa1913cb5a08e8SUBID
+building loopgen-maf-azure-content-builder
+sha256:a7aae04bfb0a28126b1c22a1895a6881a09aea740eaa7eb898bfa400SUBID
+building loopgen-maf-azure-orchestrator
+sha256:1d3dff7e1957b3da471a9dd0c91ee898d8f8647056f95c5d99f644a8SUBID
+maf-spec-azure-env, mafspecazureSUBID and maf-spec-azure-agents ready
+Login Succeeded
+judge            https://judge.internal.ENV_ID.eastus2.azurecontainerapps.io
+orchestrator     https://orchestrator.ENV_ID.eastus2.azurecontainerapps.io
+content_builder  https://content-builder.internal.ENV_ID.eastus2.azurecontainerapps.io
+researcher       https://researcher.internal.ENV_ID.eastus2.azurecontainerapps.io
+
+real	2m57.783s
+user	0m21.789s
+sys	0m3.384s
+17SUBID

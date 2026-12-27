@@ -2,7 +2,16 @@
 
 The course creator from [multi-agent-loop-agents-cli](https://github.com/xbill9/multi-agent-loop-agents-cli) (researcher, judge, content builder, orchestrator over A2A), built on [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) and Microsoft Foundry on Azure from the same YAML files. The runtime comes from [maf-multi-agent-loop-specs](https://github.com/xbill9/maf-multi-agent-loop-specs), which has the measured results. This repo has its own resource names and ports, so both can run side by side.
 
-⚠️ **Status, 2026-12-26:** `make check` and `make test-image` pass. The four containers ran locally against a live `gpt-5.4-mini` deployment, the one in the `maf-spec` project: one coffee course through the orchestrator (54.52 s, three failed judge rounds, course written), and one trial of each eval case (`results/20261226T142932Z-local/`: researcher 4 of 4, judge 10 of 10, content builder 4 of 4). `make foundry` and `make apply` have not been run from this repo, so its own Foundry project and Container Apps are untested.
+🟢 **Status, 2026-12-27:** deployed to Azure Container Apps with its own Foundry project, tested and torn down.
+
+| Four topics, five runs each | Local containers | Azure Container Apps |
+| --- | --- | --- |
+| courses written | 20 of 20 | 20 of 20 |
+| judge passed | 10 of 20 | 13 of 20 |
+| median, one-round runs | 14.1 s | 14.3 s |
+| median, three-round runs | 46.8 s | 42.5 s |
+
+Evals, five trials per case on the local containers: researcher 20 of 20, judge 50 of 50, content builder 20 of 20. One run with every app scaled to zero took 123.5 s. `python3 article/summary.py 20261227T012809Z-azure-loops 20261227T012830Z-local-loops 20261227T012830Z-local` prints the figures from `results/`, and the write-up is in `article/`.
 
 ```
 specs/                 copied unchanged from multi-agent-loop-agents-cli (make sync; commit in specs.lock.json)

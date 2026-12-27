@@ -1,0 +1,5 @@
+lint OK
+Ran 20 tests in 0.986s
+OK
+test OK
+specs/ matches its lock, build/ matches specs/
