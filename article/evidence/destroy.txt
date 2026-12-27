@@ -3,4 +3,5 @@ maf-spec-azure-apps-rg deleted; maf-spec-azure-rg is kept
 apps exit 0 seconds 1518
 foundry exit 0 seconds 63
 make destroy: 25 min 18 s (1518 seconds); az group delete: 63 seconds
-az group exists: apps false, foundry false; soft-deleted Foundry account purged
+az group exists: apps false, foundry false
+Activity log: deletedAccounts/delete Accepted 2026-12-27T02:06:28Z, Succeeded 2026-12-27T02:12:35Z; no deleted account listed afterwards

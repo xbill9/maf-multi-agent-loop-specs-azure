@@ -55,7 +55,7 @@ make ask            # "Create a course about the history of coffee."
 make eval TRIALS=5  # the specs' eval cases, five times each
 ```
 
-`make up-docker` gives the containers one Entra token from `az login`, so restart it when the token expires. `make up` runs the agents with `python3`, which renews its own; `make install` puts the packages there. Set `FOUNDRY_PROJECT_ENDPOINT` to use another project. `az group delete -n maf-spec-azure-rg` removes what `make foundry` makes.
+`make up-docker` gives the containers one Entra token from `az login`, so restart it when the token expires. `make up` runs the agents with `python3`, which renews its own; `make install` puts the packages there. Set `FOUNDRY_PROJECT_ENDPOINT` to use another project. `az group delete -n maf-spec-azure-rg` removes what `make foundry` makes; Azure keeps the deleted account recoverable until `az cognitiveservices account purge`.
 
 ### On Azure Container Apps
 
