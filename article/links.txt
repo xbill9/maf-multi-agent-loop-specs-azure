@@ -2,4 +2,4 @@ devto = https://dev.to/xbill/building-cross-platform-agents-from-yaml-a-four-age
 medium = https://xbill999.medium.com/building-cross-platform-agents-from-yaml-a-four-agent-microsoft-agent-framework-loop-on-azure-bcbb288da8b1
 substack = https://xbill9.substack.com/p/building-cross-platform-agents-from-e4a
 repo = https://github.com/xbill9/maf-multi-agent-loop-specs-azure
-linkedin-article = PENDING
+linkedin-article = https://www.linkedin.com/pulse/building-cross-platform-agents-from-yaml-four-agent-microsoft-mclean-8rw2c/
